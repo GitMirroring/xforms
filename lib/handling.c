@@ -868,8 +868,8 @@ get_next_event_or_idle( int        wait_io,
     long msec;
 
     /* Timeouts should be as precise as possible, so check them each time
-       round. Since they may dictate how long we're going to wait if there
-       is no event determine how how much time we will have to wait now */
+     * round. Since they may dictate how long we're going to wait if there
+     * are no events determine how how much time we will have to wait now */
 
     if ( ! wait_io )
         msec = SHORT_PAUSE;
@@ -884,36 +884,36 @@ get_next_event_or_idle( int        wait_io,
         fli_handle_timeouts( &msec );
 
     /* Skip checking for an X event after 10 events, thus giving X events
-       a 10:1 priority over async IO, UPDATE events, automatic handlers and
-       idle callbacks etc. */
+     * a 10:1 priority over async IO, UPDATE events, automatic handlers and
+     * idle callbacks etc. */
 
     if ( ++cnt % 11 && XEventsQueued( flx->display, QueuedAfterFlush ) )
     {
         XNextEvent( flx->display, xev );
 
         /* There might be an input manager that wants the event - FilterEvent()
-           returns true if this is the case and we are supposed to disregard
-           the event */
+         & returns true if this is the case and we are supposed to disregard
+         & the event */
 
         if ( fli_context->xic && XFilterEvent( xev, None ) )
             return 0;
 
         /* Find the form the event is for - if it's for one of "our" forms just
-           return, indicating that there;s something to be done, otherwise it
-           must be for e.g. a canvas window and thus has be put on the internal
-           event queue */
+         * return, indicating that there;s something to be done, otherwise it
+         * must be for e.g. a canvas window and thus has be put on the internal
+         * event queue */
 
         if ( ( *form = fli_find_event_form( xev ) ) != NULL )
             return 1;
 
         /* Please note: we do event compression before the user ever sees the
-           events. This is a bit questionable, at least for mouse movements,
-           since a user may want to get all events (e.g. because s/he wants
-           to draw something exactly following the mouse movements). If this
-           would be changed then care would have to be taken that in the mask
-           for MotionNotify PointerMotionHintMask is *not* set (see the
-           fli_xevent_to_mask() function in appwin.c) since that keeps most
-           motion events from coming through! */
+         * events. This is a bit questionable, at least for mouse movements,
+         * since a user may want to get all events (e.g. because s/he wants
+         * to draw something exactly following the mouse movements). If this
+         * would be changed then care would have to be taken that in the mask
+         * for MotionNotify PointerMotionHintMask is *not* set (see the
+         * fli_xevent_to_mask() function in appwin.c) since that keeps most
+         * motion events from coming through! */
 
         fli_compress_event( xev,
                               ExposureMask

@@ -97,57 +97,52 @@ default_signal_handler( int sig )
  ***************************************/
 
 void
-fl_add_signal_callback( int                 s,
-                        FL_SIGNAL_HANDLER   cb,
-                        void              * data )
+fl_add_signal_callback(int                 s,
+                       FL_SIGNAL_HANDLER   cb,
+                       void              * data)
 {
     FLI_SIGNAL_REC *sig_rec,
                    *rec = fli_context->signal_rec;
 
-    if ( ! fli_handle_signal )
+    if (! fli_handle_signal)
         fli_handle_signal = handle_signal;
 
-    while ( rec && rec->signum != s )
+    while (rec && rec->signum != s)
         rec = rec->next;
 
-    if ( rec )
-    {
+    if (rec) {
         rec->callback = cb;
-        rec->data = data;
-    }
-    else
-    {
-        sig_rec = fl_malloc( sizeof *sig_rec );
-        sig_rec->next      = NULL;
-        sig_rec->data      = data;
-        sig_rec->callback  = cb;
-        sig_rec->signum    = s;
-        sig_rec->caught    = 0;
+        rec->data     = data;
+    } else {
+        sig_rec = fl_malloc(sizeof *sig_rec);
+        sig_rec->next     = NULL;
+        sig_rec->data     = data;
+        sig_rec->callback = cb;
+        sig_rec->signum   = s;
+        sig_rec->caught   = 0;
 
-        if ( ! sig_direct )
-        {
+        if (! sig_direct) {
 #if defined HAVE_SIGACTION
             struct sigaction sact;
 
             sact.sa_handler = default_signal_handler;
-            sigemptyset( &sact.sa_mask );
+            sigemptyset(&sact.sa_mask);
             sact.sa_flags = 0;
 
-            if ( sigaction( s, &sact, &sig_rec->old_sigact ) < 0 )
+            if (sigaction(s, &sact, &sig_rec->old_sigact) < 0) {
 #else
             errno = 0;
-            sig_rec->ocallback = signal( s, default_signal_handler );
-            if ( sig_rec->ocallback == ( FLI_OSSIG_HANDLER ) - 1L || errno )
+            sig_rec->ocallback = signal(s, default_signal_handler);
+            if (sig_rec->ocallback == (FLI_OSSIG_HANDLER) - 1L || errno) {
 #endif
-            {
-                M_err( "fl_add_signal_callback", "Can't add handler for "
-                       "signal %d", s );
-                fl_free( sig_rec );
+                M_err("fl_add_signal_callback", "Can't add handler for "
+                      "signal %d", s);
+                fl_free(sig_rec);
                 return;
             }
         }
 
-        if ( fli_context->signal_rec )
+        if (fli_context->signal_rec)
             sig_rec->next = fli_context->signal_rec;
         fli_context->signal_rec = sig_rec;
     }
